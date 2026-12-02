@@ -8,11 +8,20 @@ This repository contains the TypeScript Wazoo client package.
 
 - Treat OpenAPI synchronization and generated output as deliberate operations.
 - Use `bun run ci` for normal validation (fmt, lint, type check,
-  tests, manifest and OpenAPI snapshot checks).
+  tests and the OpenAPI snapshot check).
 - Run `bun run generate` to regenerate the client from `openapi/openapi.json`.
 - Run `bun run sync:openapi` to refresh `openapi/openapi.json` from the API
   spec.
 - Keep package exports, generated clients, and README examples aligned.
+- `package.json` is the manifest of the npm package (`@wazootech/client`).
+  `bun run build` makes `dist/` with tsdown, which needs Node.js 22.18 or 24.11
+  and newer. The package has no runtime dependencies.
+- `bun run check:package` packs `dist/`, installs the file in an empty project,
+  and uses it on Node.js, Bun and Deno, which must all be on your PATH. Run
+  `bun run build` first. It is not part of `bun run ci`; CI runs it on Linux and
+  Windows.
+- `scripts/package-exports.json` lists every exported name. When regenerating the
+  client adds or removes one, update the list in the same pull request.
 
 ## Cross-repo impact
 
@@ -40,3 +49,5 @@ this repo's specifics:
   `CODEOWNERS` assigns review.
 - A client change is not available downstream until it is published, and
   publishing needs approval.
+- Publishing a GitHub release publishes to npm (`publish.yml`); see
+  [Releases](README.md#releases). Never run `npm publish` by hand.
