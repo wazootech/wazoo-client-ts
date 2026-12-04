@@ -149,6 +149,8 @@
     "GetWorldResponse",
     "GetWorldResponses",
     "GetWorldUsageData",
+    "GetWorldUsageError",
+    "GetWorldUsageErrors",
     "GetWorldUsageResponse",
     "GetWorldUsageResponses",
     "InitiateAccountDeletionData",
