@@ -547,6 +547,10 @@ export type ExportUserMeErrors = {
             message: string;
         };
     };
+    /**
+     * The worlds data API didn't say how much was used (USAGE_UNAVAILABLE), so there is no export. Try again.
+     */
+    502: ErrorResponse;
 };
 
 export type ExportUserMeError = ExportUserMeErrors[keyof ExportUserMeErrors];
@@ -1235,11 +1239,30 @@ export type GetWorldUsageData = {
     };
     query?: {
         email?: string;
+        /**
+         * Start of the range: a UTC date or timestamp, such as 2026-12-04 or 2026-12-04T10:00:00Z. Recorded events count from this moment. REQUESTS, SPARQL_RUNS, QUADS_IMPORTED and QUADS_EXPORTED are kept per UTC day for 400 days, so they include the whole day.
+         */
         from?: string;
+        /**
+         * End of the range, in the same form as `from`. Recorded events count up to this moment (a date means its start); the four counts kept per day include the whole day.
+         */
         to?: string;
     };
     url: '/v1/worlds/{worldId}/usage';
 };
+
+export type GetWorldUsageErrors = {
+    /**
+     * `from` or `to` can't be read as a date
+     */
+    400: ErrorResponse;
+    /**
+     * The world's data API didn't say how much was used (USAGE_UNAVAILABLE). Try again.
+     */
+    502: ErrorResponse;
+};
+
+export type GetWorldUsageError = GetWorldUsageErrors[keyof GetWorldUsageErrors];
 
 export type GetWorldUsageResponses = {
     /**
