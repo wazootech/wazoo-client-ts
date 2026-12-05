@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   client,
+  createClient,
   createWorkosSession,
+  getHealth,
   login,
   type LoginRequest,
   mintWorkosSession,
@@ -15,8 +17,6 @@ type Captured = { url: string; method: string; body: unknown };
 
 function stubClient(responseBody: unknown, status = 200) {
   const captured: Captured[] = [];
-  // Configure the shared client; passing `client` per call is forwarded to
-  // the Request init and rejected.
   client.setConfig({
     baseUrl: "https://api.example.test",
     fetch: async (input: Request | string | URL, init?: RequestInit) => {
@@ -80,4 +80,35 @@ test("createWorkosSession posts to /v1/auth/workos-session", async () => {
     captured[0].url,
     "https://api.example.test/v1/auth/workos-session",
   );
+});
+
+// Deno reads `client` in a RequestInit as a Deno.HttpClient and rejects
+// anything else (wazootech/worlds-client-ts#42). The stand-in Request does the
+// same on every runtime.
+test("a call can take its own client", async () => {
+  const NativeRequest = globalThis.Request;
+  globalThis.Request = class extends NativeRequest {
+    constructor(input: RequestInfo | URL, init?: RequestInit) {
+      if (init && "client" in init) throw new TypeError("client in init");
+      super(input, init);
+    }
+  };
+  try {
+    const seen: string[] = [];
+    const own = createClient({
+      baseUrl: "https://own.test",
+      fetch: (input: Request | string | URL) => {
+        seen.push(input instanceof Request ? input.url : String(input));
+        return Promise.resolve(Response.json({ status: "ok" }));
+      },
+    });
+    const { data, error } = await getHealth({ client: own });
+    assert.deepEqual(
+      { data, error },
+      { data: { status: "ok" }, error: undefined },
+    );
+    assert.deepEqual(seen, ["https://own.test/health"]);
+  } finally {
+    globalThis.Request = NativeRequest;
+  }
 });

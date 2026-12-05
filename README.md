@@ -51,9 +51,9 @@ const response = await listWorlds({
 console.log(response.data?.worlds);
 ```
 
-On Deno, a call that gets its own `client` returns an error, because Deno gives
-that option another meaning. Configure the shared client once instead, and leave
-`client` out of each call:
+You can also configure the shared client once and leave `client` out of each
+call. On Deno, versions up to 0.7.2 need this: a call that gets its own `client`
+returns an error there, because Deno gives that option another meaning.
 
 ```ts
 import { client, listWorlds } from "@wazootech/client";
