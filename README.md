@@ -10,6 +10,13 @@
   <a href="https://deepwiki.com/wazootech/wazoo-client-ts"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki" /></a>
 </p>
 
+> [!IMPORTANT]
+> This repository is archived. `@wazootech/client` now lives in
+> [`wazootech/wazoo-api`](https://github.com/wazootech/wazoo-api/tree/main/clients/typescript)
+> under `clients/typescript`, generated from that repository's OpenAPI document
+> in the same pull request as each API change. File issues and pull requests
+> there. The package name on npm is unchanged.
+
 TypeScript client for the Wazoo Platform API at `api.wazoo.dev`.
 
 This package is generated from the canonical Wazoo Platform OpenAPI document.
